@@ -33,24 +33,29 @@
   /* ---------- formatting helpers ---------- */
 
   function formatMetric(metres) {
-    if (metres >= 1000) {
+    // Thresholds sit just below each unit boundary so a value that ROUNDS
+    // up to the next unit is formatted in that unit (0.9996 m -> "1.00 m",
+    // not "100.0 cm").
+    if (metres >= 999.95) {
       return (metres / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " km";
     }
-    if (metres >= 100) return metres.toFixed(1) + " m";
-    if (metres >= 1) return metres.toFixed(2) + " m";
-    if (metres >= 0.01) return (metres * 100).toFixed(1) + " cm";
+    if (metres >= 99.95) return metres.toFixed(1) + " m";
+    if (metres >= 0.995) return metres.toFixed(2) + " m";
+    if (metres >= 0.00995) return (metres * 100).toFixed(1) + " cm";
     return (metres * 1000).toFixed(2) + " mm";
   }
 
   function formatImperial(metres) {
     var inches = metres / METERS_PER_INCH;
-    var feet = Math.floor(inches / 12);
+    var feetExact = inches / 12;
+    var feet = Math.floor(feetExact);
 
-    if (feet >= 5280) {
-      return (feet / 5280).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " miles";
+    if (feetExact >= 5280) {
+      var miles = (feetExact / 5280).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      return miles + (miles === "1" ? " mile" : " miles");
     }
-    if (feet >= 1000) {
-      return Math.round(feet).toLocaleString() + " ft";
+    if (feetExact >= 1000) {
+      return Math.round(feetExact).toLocaleString() + " ft";
     }
     if (inches >= 12) {
       // Round the leftover inches to the nearest 1/8 inch, carrying if needed.
@@ -95,6 +100,9 @@
   }
 
   function showWarning(message) {
+    // Skip the rewrite when nothing changed, so screen readers aren't
+    // re-announcing the same message on every keystroke.
+    if (!warningEl.hidden && warningEl.textContent === message) return;
     warningEl.textContent = message;
     warningEl.hidden = false;
   }
@@ -104,19 +112,38 @@
     warningEl.textContent = "";
   }
 
-  /* "the 2-meter band" style nickname from a wavelength in metres */
-  function bandNickname(metres) {
-    var value, unit;
-    if (metres >= 1) {
-      value = metres >= 10 ? Math.round(metres / 10) * 10 : Math.round(metres);
-      unit = "meter";
-      if (metres >= 10) value = Math.round(metres); // keep it simple: whole metres
-    } else {
-      value = Math.round(metres * 100);
-      unit = "centimeter";
+  /* Standard wavelength-named bands (amateur allocations plus CB), as
+     [min MHz, max MHz, name]. Frequencies outside these ranges get no
+     nickname rather than an invented one. */
+  var NAMED_BANDS = [
+    [1.8, 2.0, "160-meter"],
+    [3.5, 4.0, "80-meter"],
+    [5.25, 5.45, "60-meter"],
+    [7.0, 7.3, "40-meter"],
+    [10.1, 10.15, "30-meter"],
+    [14.0, 14.35, "20-meter"],
+    [18.068, 18.168, "17-meter"],
+    [21.0, 21.45, "15-meter"],
+    [24.89, 24.99, "12-meter"],
+    [26.5, 27.86, "11-meter (CB)"],
+    [28.0, 29.7, "10-meter"],
+    [50, 54, "6-meter"],
+    [144, 148, "2-meter"],
+    [219, 225, "1.25-meter"],
+    [420, 450, "70-centimeter"],
+    [902, 928, "33-centimeter"],
+    [1240, 1300, "23-centimeter"],
+    [2300, 2450, "13-centimeter"]
+  ];
+
+  function bandNickname(hz) {
+    var mhz = hz / 1e6;
+    for (var i = 0; i < NAMED_BANDS.length; i++) {
+      if (mhz >= NAMED_BANDS[i][0] && mhz <= NAMED_BANDS[i][1]) {
+        return "the “" + NAMED_BANDS[i][2] + " band”";
+      }
     }
-    if (value < 1) return null;
-    return "the “" + value + "-" + unit + " band”";
+    return null;
   }
 
   /* ---------- main calculation ---------- */
@@ -151,10 +178,10 @@
 
     // Wavelength readout
     wavelengthEl.textContent = formatMetric(wavelength) + "  (" + formatImperial(wavelength) + ")";
-    var nickname = bandNickname(wavelength);
+    var nickname = bandNickname(hz);
     wavelengthNote.textContent = nickname
-      ? "Radio bands are named after their wavelength — frequencies near this one are called " + nickname + "."
-      : "Radio bands are named after their wavelength.";
+      ? "Radio bands are named after their approximate wavelength — frequencies around this one are known as " + nickname + "."
+      : "Fun fact: radio bands are traditionally named after their approximate wavelength — for example, 146 MHz (wavelength about 2 m) sits in what hams call the “2-meter band”.";
 
     // Antenna lengths
     var dipoleTotal = k * wavelength / 2;

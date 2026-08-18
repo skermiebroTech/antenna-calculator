@@ -66,7 +66,7 @@
       </div>
     </div>
 
-    <p class="warning" id="freq-warning" role="alert" hidden></p>
+    <p class="warning" id="freq-warning" role="status" hidden></p>
 
     <details class="advanced">
       <summary>Advanced: adjustment factor (fine to leave at 95%)</summary>
@@ -83,7 +83,7 @@
   </section>
 
   <!-- ============ WAVELENGTH READOUT ============ -->
-  <section class="card wavelength-card" aria-live="polite">
+  <section class="card wavelength-card">
     <h2>Your wavelength</h2>
     <p class="wavelength-value" id="wavelength-display"></p>
     <p id="wavelength-note" class="muted"></p>
@@ -97,7 +97,7 @@
   </section>
 
   <!-- ============ RESULTS ============ -->
-  <section aria-label="Antenna length results" aria-live="polite">
+  <section aria-label="Antenna length results">
     <h2 class="results-heading">Antenna lengths for your frequency</h2>
     <p class="results-intro">Here are four classic antenna designs. If you're brand new, the <strong>half-wave dipole</strong> is the easiest place to start — it's two pieces of wire and needs no special parts.</p>
 
@@ -148,7 +148,7 @@
           <div class="length-row"><dt>Vertical element</dt><dd id="vertical-element"></dd></div>
           <div class="length-row"><dt>Each radial (make 3–4)</dt><dd id="vertical-radial"></dd></div>
         </dl>
-        <p class="formula-note">Formula: ¼ wavelength × adjustment factor. Sloping the radials down about 45° gives the best match to common 50&nbsp;Ω coax.</p>
+        <p class="formula-note">Formula: ¼ wavelength × adjustment factor. Sloping the radials down about 45° helps the antenna hand its signal smoothly to standard coax cable.</p>
       </article>
 
       <!-- Full-wave loop -->
@@ -168,7 +168,7 @@
           <div class="length-row"><dt>Total wire in the loop</dt><dd id="loop-total"></dd></div>
           <div class="length-row"><dt>Each side, if square</dt><dd id="loop-side"></dd></div>
         </dl>
-        <p class="formula-note">Formula: 1 wavelength × 1.02 (closed loops resonate ~2% longer — the end effect doesn't apply because a loop has no ends).</p>
+        <p class="formula-note">Formula: 1 wavelength × 1.02. A closed loop needs about 2% <em>more</em> wire than one plain wavelength — the “cut a little short” rule for straight wires doesn't apply here, because a loop has no ends.</p>
       </article>
 
       <!-- 5/8 wave -->
@@ -185,7 +185,7 @@
           <text x="163" y="42" class="d-label">element</text>
           <text x="168" y="86" class="d-label">matching coil</text>
         </svg>
-        <p class="result-desc">A longer vertical that focuses more signal toward the horizon — popular for VHF base stations. <strong>Heads up:</strong> unlike the others, it isn't naturally matched to your radio and needs a small matching coil at the base, so it's not a beginner build.</p>
+        <p class="result-desc">A longer vertical that focuses more signal toward the horizon — popular for base stations on VHF (frequencies from roughly 30 to 300&nbsp;MHz). <strong>Heads up:</strong> unlike the others, it can't hand its signal smoothly to your radio on its own — radio folks say it isn't “matched” — so it needs a small coil of wire at its base. Not the best first build.</p>
         <dl class="lengths">
           <div class="length-row"><dt>Vertical element</dt><dd id="fiveeighths-element"></dd></div>
         </dl>
@@ -203,7 +203,7 @@
       <summary>Why does an antenna have to be a certain length?</summary>
       <p>Think of a playground swing: push it at just the right rhythm and it goes higher with almost no effort — push at the wrong rhythm and nothing much happens. That “right rhythm” is called <strong>resonance</strong>, and antennas have it too.</p>
       <p>A piece of wire is resonant when its length lines up with the radio wave passing over it — typically one-half or one-quarter of the wavelength. At that length, the wave drives electrons up and down the wire in perfect rhythm, and energy transfers efficiently between the air and your radio. Wrong length = weak signals and, when transmitting, wasted power.</p>
-      <p>It's the same reason a guitar's low E string is longer than its high E string: each length naturally “rings” at its own frequency.</p>
+      <p>It's the same reason a piano's deep bass strings are longer than its short treble strings, and a big organ pipe plays a lower note than a small one: each length naturally “rings” at its own frequency.</p>
     </details>
 
     <details>
@@ -220,7 +220,7 @@
     <details>
       <summary>Which antenna should I build?</summary>
       <ul>
-        <li><strong>Half-wave dipole</strong> — the best first build. Two wires, a feedline, some string. Works well strung horizontally between supports, or hung vertically for VHF.</li>
+        <li><strong>Half-wave dipole</strong> — the best first build. Two wires, a feedline (the cable to your radio — see the build guide below), some string. Works well strung horizontally between supports, or hung vertically for VHF frequencies (roughly 30–300&nbsp;MHz, like the 2-meter band).</li>
         <li><strong>Quarter-wave ground plane</strong> — best when you want a compact upright antenna that hears equally in all directions, e.g. for a scanner or a base station.</li>
         <li><strong>Full-wave loop</strong> — a bit more wire, but quieter (less electrical noise) and great for listening on the shortwave bands.</li>
         <li><strong>⅝-wave vertical</strong> — better range toward the horizon, but needs a matching coil. Try it once you've built a couple of the others.</li>
@@ -232,9 +232,9 @@
       <ol>
         <li><strong>Get wire.</strong> Almost any copper wire works — speaker wire, house wire, stranded hookup wire. Thickness isn't critical.</li>
         <li><strong>Cut it about 2–3% longer</strong> than this calculator says. Wire is easy to shorten and annoying to lengthen.</li>
-        <li><strong>Connect a feedline.</strong> For a dipole: one wire of the pair to the centre conductor of your coax, the other to the shield. For a ground plane: vertical element to the centre conductor, radials to the shield.</li>
+        <li><strong>Connect a feedline</strong> — the cable that carries the signal between your antenna and your radio. The usual kind is coaxial cable (“coax”): a single centre wire, surrounded by insulation, surrounded by a woven metal shield. Strip back the end so you can reach both parts. For a dipole: one leg to the centre wire, the other leg to the shield. For a ground plane: the vertical element to the centre wire, the radials to the shield.</li>
         <li><strong>Hang it up high</strong> and away from metal objects — height helps more than almost anything else.</li>
-        <li><strong>Trim to tune (transmitters only).</strong> If you'll transmit, check the match with an SWR meter or antenna analyzer and snip a centimetre at a time — equally from both legs of a dipole — until the SWR reading is lowest at your frequency. If you're only <em>listening</em>, don't worry: close enough is fine, and no tuning gear is needed.</li>
+        <li><strong>Trim to tune (transmitters only).</strong> If you'll transmit, check your work with an SWR meter — an inexpensive gadget that shows a number called the SWR (standing wave ratio), which measures how well your antenna's length agrees with your frequency. Closer to 1.0 means more of your power is actually reaching the antenna; under about 2 is fine. Snip a centimetre at a time — equally from both legs of a dipole — until the reading is at its lowest on your frequency. If you're only <em>listening</em>, don't worry: close enough is fine, and no tuning gear is needed.</li>
       </ol>
     </details>
 
