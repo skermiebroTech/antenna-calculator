@@ -133,7 +133,8 @@
     [420, 450, "70-centimeter"],
     [902, 928, "33-centimeter"],
     [1240, 1300, "23-centimeter"],
-    [2300, 2450, "13-centimeter"]
+    [2300, 2450, "13-centimeter"],
+    [5650, 5925, "5-centimeter"]
   ];
 
   function bandNickname(hz) {

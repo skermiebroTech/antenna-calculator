@@ -12,7 +12,7 @@ explanations of every concept along the way.
   **full-wave loop**, and **⅝-wave vertical**
 - 📏 Every result shown in both **metric** (m/cm) and **imperial** (ft/in)
 - 🎚️ Presets for common services: FM radio, CB, ham bands, marine VHF,
-  Wi-Fi, LoRa, aircraft, walkie-talkies, and more
+  Wi-Fi, FPV drones, LoRa, aircraft, walkie-talkies, and more
 - 📖 Built-in beginner's guide: what frequency and wavelength are, why antenna
   length matters, which design to build first, how to build and tune it, and
   safety/legal basics
