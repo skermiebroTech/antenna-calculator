@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A friendly calculator that tells you how long to make an antenna for any radio frequency. No prior knowledge needed — everything is explained.">
+  <title>Antenna Length Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>📡</text></svg>">
+</head>
+<body>
+
+<header class="site-header">
+  <h1>📡 Antenna Length Calculator</h1>
+  <p class="tagline">Type in a radio frequency and get the exact length of wire to cut — with everything explained in plain English. No experience needed.</p>
+</header>
+
+<main>
+
+  <!-- ============ QUICK START ============ -->
+  <section class="steps" aria-label="How to use this page">
+    <div class="step"><span class="step-num">1</span><p><strong>Enter a frequency</strong> below, or pick one from the list of common radio services.</p></div>
+    <div class="step"><span class="step-num">2</span><p><strong>Read off the lengths</strong> for whichever antenna style suits you (we explain each one).</p></div>
+    <div class="step"><span class="step-num">3</span><p><strong>Cut your wire a little long</strong>, then trim to fit. There's a how-to guide at the bottom of the page.</p></div>
+  </section>
+
+  <!-- ============ CALCULATOR ============ -->
+  <section class="card calculator" aria-label="Calculator">
+    <h2>Your frequency</h2>
+
+    <div class="input-row">
+      <div class="field">
+        <label for="preset">Pick a common radio service <span class="muted">(optional)</span></label>
+        <select id="preset">
+          <option value="">— Choose one, or type a frequency below —</option>
+          <option value="1.0">AM broadcast radio (~1000 kHz)</option>
+          <option value="7.15">40 m amateur (ham) band — 7.15 MHz</option>
+          <option value="14.175">20 m amateur (ham) band — 14.175 MHz</option>
+          <option value="27.185">CB radio, channel 19 — 27.185 MHz</option>
+          <option value="28.4">10 m amateur (ham) band — 28.4 MHz</option>
+          <option value="98">FM broadcast radio — 98 MHz</option>
+          <option value="121.5">Air band (aviation) — 121.5 MHz</option>
+          <option value="146">2 m amateur (ham) band — 146 MHz</option>
+          <option value="156.8">Marine VHF, channel 16 — 156.8 MHz</option>
+          <option value="162.475">Weather radio (US NOAA) — 162.475 MHz</option>
+          <option value="433.92">433 MHz band (remotes, LoRa) — 433.92 MHz</option>
+          <option value="435">70 cm amateur (ham) band — 435 MHz</option>
+          <option value="462.5625">FRS / GMRS walkie-talkies — 462.5625 MHz</option>
+          <option value="915">915 MHz band (LoRa, meters) — 915 MHz</option>
+          <option value="1090">ADS-B aircraft tracking — 1090 MHz</option>
+          <option value="2437">Wi-Fi 2.4 GHz, channel 6 — 2437 MHz</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="frequency">…or type a frequency</label>
+        <div class="freq-group">
+          <input type="number" id="frequency" inputmode="decimal" min="0" step="any" value="146" aria-describedby="freq-help">
+          <select id="unit" aria-label="Frequency unit">
+            <option value="1000">kHz</option>
+            <option value="1000000" selected>MHz</option>
+            <option value="1000000000">GHz</option>
+          </select>
+        </div>
+        <p class="hint" id="freq-help">Frequency is how fast a radio signal vibrates. It's printed on most radios, walkie-talkies, and device spec sheets — e.g. “146 MHz”.</p>
+      </div>
+    </div>
+
+    <p class="warning" id="freq-warning" role="alert" hidden></p>
+
+    <details class="advanced">
+      <summary>Advanced: adjustment factor (fine to leave at 95%)</summary>
+      <div class="advanced-body">
+        <p>Radio waves travel slightly slower along a real wire than through open air, and the ends of a wire subtly change its electrical behaviour (the “end effect”). So practical wire antennas are cut a few percent <em>shorter</em> than the pure math suggests. The standard rule of thumb is <strong>95%</strong>, and that's our default. If you're modelling thick tubing, insulated wire, or just experimenting, adjust it here.</p>
+        <div class="slider-row">
+          <label for="kfactor">Adjustment factor</label>
+          <input type="range" id="kfactor" min="90" max="100" step="0.5" value="95">
+          <output for="kfactor" id="kfactor-out">95%</output>
+        </div>
+        <p class="hint">This factor applies to the dipole and vertical designs below. The full-wave loop is a special case: closed loops resonate about 2% <em>longer</em> than a free-space wavelength, so it uses its own fixed +2% factor.</p>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ WAVELENGTH READOUT ============ -->
+  <section class="card wavelength-card" aria-live="polite">
+    <h2>Your wavelength</h2>
+    <p class="wavelength-value" id="wavelength-display"></p>
+    <p id="wavelength-note" class="muted"></p>
+    <details>
+      <summary>What is a wavelength?</summary>
+      <p>A radio signal is a wave rippling through space at the speed of light. The <strong>wavelength</strong> is the physical distance from one crest of that wave to the next. It comes from one simple formula:</p>
+      <p class="formula">wavelength = speed of light ÷ frequency</p>
+      <p>The higher the frequency, the shorter the wavelength — a 146&nbsp;MHz signal has ripples about 2&nbsp;metres apart, while Wi-Fi at 2.4&nbsp;GHz has ripples just 12&nbsp;cm apart. Radio bands are traditionally named after their wavelength, which is why hams call 146&nbsp;MHz “the 2-meter band”.</p>
+      <p>Antennas work best when their length is a tidy fraction of the wavelength — usually one-half or one-quarter. That's what the results below are.</p>
+    </details>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section aria-label="Antenna length results" aria-live="polite">
+    <h2 class="results-heading">Antenna lengths for your frequency</h2>
+    <p class="results-intro">Here are four classic antenna designs. If you're brand new, the <strong>half-wave dipole</strong> is the easiest place to start — it's two pieces of wire and needs no special parts.</p>
+
+    <div class="results-grid">
+
+      <!-- Dipole -->
+      <article class="card result-card" id="card-dipole">
+        <div class="result-head">
+          <h3>Half-wave dipole</h3>
+          <span class="badge badge-easy">Great first antenna</span>
+        </div>
+        <svg class="diagram" viewBox="0 0 300 110" aria-hidden="true" focusable="false">
+          <line x1="20" y1="35" x2="140" y2="35" class="d-wire"/>
+          <line x1="160" y1="35" x2="280" y2="35" class="d-wire"/>
+          <circle cx="145" cy="35" r="3" class="d-dot"/>
+          <circle cx="155" cy="35" r="3" class="d-dot"/>
+          <path d="M145 38 Q140 70 150 95 M155 38 Q160 70 150 95" class="d-feed" fill="none"/>
+          <text x="80" y="24" class="d-label" text-anchor="middle">leg</text>
+          <text x="220" y="24" class="d-label" text-anchor="middle">leg</text>
+          <text x="150" y="106" class="d-label" text-anchor="middle">to radio (feedline)</text>
+        </svg>
+        <p class="result-desc">Two equal wires in a line, fed in the middle. Hang it between two trees or along a ceiling. The workhorse of radio.</p>
+        <dl class="lengths">
+          <div class="length-row"><dt>Total length (tip to tip)</dt><dd id="dipole-total"></dd></div>
+          <div class="length-row"><dt>Each of the 2 legs</dt><dd id="dipole-leg"></dd></div>
+        </dl>
+        <p class="formula-note">Formula: ½ wavelength × adjustment factor</p>
+      </article>
+
+      <!-- Quarter-wave vertical -->
+      <article class="card result-card" id="card-vertical">
+        <div class="result-head">
+          <h3>Quarter-wave ground plane</h3>
+          <span class="badge">Compact &amp; upright</span>
+        </div>
+        <svg class="diagram" viewBox="0 0 300 110" aria-hidden="true" focusable="false">
+          <line x1="150" y1="10" x2="150" y2="60" class="d-wire"/>
+          <line x1="150" y1="64" x2="95" y2="100" class="d-wire thin"/>
+          <line x1="150" y1="64" x2="125" y2="103" class="d-wire thin"/>
+          <line x1="150" y1="64" x2="175" y2="103" class="d-wire thin"/>
+          <line x1="150" y1="64" x2="205" y2="100" class="d-wire thin"/>
+          <circle cx="150" cy="62" r="3" class="d-dot"/>
+          <text x="163" y="38" class="d-label">element</text>
+          <text x="228" y="95" class="d-label">radials</text>
+        </svg>
+        <p class="result-desc">One vertical wire pointing up, with 3–4 “radial” wires sloping down from its base to act as an artificial ground. Common for scanners, mobile and base stations.</p>
+        <dl class="lengths">
+          <div class="length-row"><dt>Vertical element</dt><dd id="vertical-element"></dd></div>
+          <div class="length-row"><dt>Each radial (make 3–4)</dt><dd id="vertical-radial"></dd></div>
+        </dl>
+        <p class="formula-note">Formula: ¼ wavelength × adjustment factor. Sloping the radials down about 45° gives the best match to common 50&nbsp;Ω coax.</p>
+      </article>
+
+      <!-- Full-wave loop -->
+      <article class="card result-card" id="card-loop">
+        <div class="result-head">
+          <h3>Full-wave loop</h3>
+          <span class="badge">Quiet &amp; effective</span>
+        </div>
+        <svg class="diagram" viewBox="0 0 300 110" aria-hidden="true" focusable="false">
+          <path d="M150 8 L245 55 L158 102 M142 102 L55 55 L150 8" class="d-wire" fill="none"/>
+          <circle cx="142" cy="102" r="3" class="d-dot"/>
+          <circle cx="158" cy="102" r="3" class="d-dot"/>
+          <text x="150" y="60" class="d-label" text-anchor="middle">loop of wire</text>
+        </svg>
+        <p class="result-desc">A single loop of wire — square, triangle, or circle — with a full wavelength of wire in it. Loops tend to pick up less electrical noise, which makes for pleasant listening.</p>
+        <dl class="lengths">
+          <div class="length-row"><dt>Total wire in the loop</dt><dd id="loop-total"></dd></div>
+          <div class="length-row"><dt>Each side, if square</dt><dd id="loop-side"></dd></div>
+        </dl>
+        <p class="formula-note">Formula: 1 wavelength × 1.02 (closed loops resonate ~2% longer — the end effect doesn't apply because a loop has no ends).</p>
+      </article>
+
+      <!-- 5/8 wave -->
+      <article class="card result-card" id="card-fiveeighths">
+        <div class="result-head">
+          <h3>⅝-wave vertical</h3>
+          <span class="badge badge-adv">Advanced</span>
+        </div>
+        <svg class="diagram" viewBox="0 0 300 110" aria-hidden="true" focusable="false">
+          <line x1="150" y1="8" x2="150" y2="70" class="d-wire"/>
+          <path d="M150 70 q10 4 0 8 q-10 4 0 8 q10 4 0 8" class="d-wire" fill="none"/>
+          <line x1="150" y1="94" x2="150" y2="102" class="d-wire"/>
+          <line x1="110" y1="102" x2="190" y2="102" class="d-ground"/>
+          <text x="163" y="42" class="d-label">element</text>
+          <text x="168" y="86" class="d-label">matching coil</text>
+        </svg>
+        <p class="result-desc">A longer vertical that focuses more signal toward the horizon — popular for VHF base stations. <strong>Heads up:</strong> unlike the others, it isn't naturally matched to your radio and needs a small matching coil at the base, so it's not a beginner build.</p>
+        <dl class="lengths">
+          <div class="length-row"><dt>Vertical element</dt><dd id="fiveeighths-element"></dd></div>
+        </dl>
+        <p class="formula-note">Formula: ⅝ wavelength × adjustment factor</p>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ LEARN ============ -->
+  <section class="card learn" aria-label="Learn the basics">
+    <h2>New to all this? Start here</h2>
+
+    <details>
+      <summary>Why does an antenna have to be a certain length?</summary>
+      <p>Think of a playground swing: push it at just the right rhythm and it goes higher with almost no effort — push at the wrong rhythm and nothing much happens. That “right rhythm” is called <strong>resonance</strong>, and antennas have it too.</p>
+      <p>A piece of wire is resonant when its length lines up with the radio wave passing over it — typically one-half or one-quarter of the wavelength. At that length, the wave drives electrons up and down the wire in perfect rhythm, and energy transfers efficiently between the air and your radio. Wrong length = weak signals and, when transmitting, wasted power.</p>
+      <p>It's the same reason a guitar's low E string is longer than its high E string: each length naturally “rings” at its own frequency.</p>
+    </details>
+
+    <details>
+      <summary>What do Hz, kHz, MHz and GHz mean?</summary>
+      <p>Frequency is measured in <strong>hertz (Hz)</strong> — the number of times the radio wave vibrates each second. Radio frequencies are big numbers, so we use shorthand:</p>
+      <ul>
+        <li><strong>1 kHz</strong> (kilohertz) = 1 thousand vibrations per second</li>
+        <li><strong>1 MHz</strong> (megahertz) = 1 million per second — FM radio lives here (88–108 MHz)</li>
+        <li><strong>1 GHz</strong> (gigahertz) = 1 billion per second — Wi-Fi and Bluetooth live here</li>
+      </ul>
+      <p>Lower frequencies have longer wavelengths and need bigger antennas; higher frequencies need smaller ones. That's why an AM broadcast antenna is a huge tower, while the Wi-Fi antenna inside your laptop is a few centimetres of metal.</p>
+    </details>
+
+    <details>
+      <summary>Which antenna should I build?</summary>
+      <ul>
+        <li><strong>Half-wave dipole</strong> — the best first build. Two wires, a feedline, some string. Works well strung horizontally between supports, or hung vertically for VHF.</li>
+        <li><strong>Quarter-wave ground plane</strong> — best when you want a compact upright antenna that hears equally in all directions, e.g. for a scanner or a base station.</li>
+        <li><strong>Full-wave loop</strong> — a bit more wire, but quieter (less electrical noise) and great for listening on the shortwave bands.</li>
+        <li><strong>⅝-wave vertical</strong> — better range toward the horizon, but needs a matching coil. Try it once you've built a couple of the others.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>How do I actually build and tune one? (the “cut long, trim short” method)</summary>
+      <ol>
+        <li><strong>Get wire.</strong> Almost any copper wire works — speaker wire, house wire, stranded hookup wire. Thickness isn't critical.</li>
+        <li><strong>Cut it about 2–3% longer</strong> than this calculator says. Wire is easy to shorten and annoying to lengthen.</li>
+        <li><strong>Connect a feedline.</strong> For a dipole: one wire of the pair to the centre conductor of your coax, the other to the shield. For a ground plane: vertical element to the centre conductor, radials to the shield.</li>
+        <li><strong>Hang it up high</strong> and away from metal objects — height helps more than almost anything else.</li>
+        <li><strong>Trim to tune (transmitters only).</strong> If you'll transmit, check the match with an SWR meter or antenna analyzer and snip a centimetre at a time — equally from both legs of a dipole — until the SWR reading is lowest at your frequency. If you're only <em>listening</em>, don't worry: close enough is fine, and no tuning gear is needed.</li>
+      </ol>
+    </details>
+
+    <details>
+      <summary>Safety and legal — please read</summary>
+      <ul>
+        <li><strong>⚡ Stay far away from power lines.</strong> Never install an antenna where it — or you, or your ladder — could possibly touch one, even if it falls. This is the one genuinely dangerous part of the hobby.</li>
+        <li><strong>Listening is generally free and legal.</strong> Anyone can build an antenna and listen with a scanner or cheap software-defined radio (SDR) dongle.</li>
+        <li><strong>Transmitting usually requires a licence.</strong> Amateur (ham) bands, GMRS (in the US), marine and air bands all have licensing rules that vary by country. Check your local regulator before you key a microphone.</li>
+        <li><strong>Lightning:</strong> outdoor antennas should be disconnected during storms, or properly grounded per your local electrical code.</li>
+      </ul>
+    </details>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Made for curious beginners. Lengths use the speed of light (299,792,458 m/s) and the standard 95% adjustment for real-world wire — the same math behind the classic ham-radio formulas 468/f and 234/f (feet, with f in MHz).</p>
+  <p>Real antennas are affected by height, nearby objects and wire thickness, so treat these numbers as an excellent starting point, then trim to tune. Happy building! 📻</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
